@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pon lo tuyo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Atkinson+Hyperlegible:wght@400;700&family=Permanent+Marker&family=Special+Elite&display=swap">
+<link rel="stylesheet" href="estilo.css">
+<style>
+.wrap { max-width: 620px; }
+.intro { margin: 16px 0 6px; font-size: 18px; }
+.piezas { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; margin-top: 8px; }
+label.pieza { position: relative; display: block; cursor: pointer; background: var(--paper); color: var(--ink); padding: 14px 12px 12px; border-left: 8px solid var(--c); min-height: 84px; }
+label.pieza:nth-child(odd) { transform: rotate(-1deg); }
+label.pieza:nth-child(even) { transform: rotate(1deg); }
+label.pieza input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+label.pieza .nom { display: block; font: 400 17px/1.2 "Archivo Black", sans-serif; text-transform: uppercase; }
+label.pieza .quedan { display: block; font-size: 14px; color: #555; margin-top: 4px; }
+label.pieza:has(input:checked) { background: var(--c); outline: 3px solid #fff; }
+label.pieza:has(input:disabled) { opacity: .4; cursor: not-allowed; }
+.pista { font-size: 15px; color: var(--dim); margin: 8px 0 0; }
+.cuenta { text-align: right; font-size: 13px; color: var(--dim); margin-top: 4px; }
+form button[type=submit] { width: 100%; margin-top: 22px; font-size: 20px; min-height: 58px; }
+.listo { display: none; text-align: center; padding: 30px 0; }
+.listo.on { display: block; }
+.listo .big { font: 400 clamp(40px, 12vw, 72px)/1.1 "Archivo Black", sans-serif; }
+.listo p { font-size: 18px; }
+.err { color: var(--red); min-height: 1.4em; margin-top: 10px; }
+</style>
+</head>
+<body>
+<main class="band"><div class="wrap">
+  <h1 id="titulo">Pon lo tuyo</h1>
+  <p class="intro">Escoge tu pieza y escribe algo de tu cultura que te represente. Va directo a la pantalla del salón.</p>
+  <p class="estado" id="estado">Conectando con el tablero…</p>
+
+  <form id="f" novalidate>
+    <label class="t" for="nom">Tu nombre</label>
+    <input id="nom" maxlength="40" autocomplete="given-name" required>
+
+    <span class="t" style="display:block;font:400 15px 'Archivo Black',sans-serif;text-transform:uppercase;margin:22px 0 6px;color:var(--yel)" id="lblPieza">¿Qué pieza te tocó?</span>
+    <div class="piezas" id="piezas" role="radiogroup" aria-labelledby="lblPieza"></div>
+    <p class="pista" id="pista">Hay 5 espacios por pieza.</p>
+
+    <label class="t" for="txt">Tu aporte</label>
+    <textarea id="txt" maxlength="160" required></textarea>
+    <div class="cuenta"><span id="cuenta">0</span>/160</div>
+
+    <button type="submit" id="btn">Pegarlo en el tablero</button>
+    <p class="err" id="err" role="alert"></p>
+  </form>
+
+  <div class="listo" id="listo">
+    <div class="big"><span class="r r1" style="--rot:-3deg">¡LIS</span><span class="r r3" style="--rot:2deg">TO!</span></div>
+    <p>Tu aporte ya está en el tablero. Mira la pantalla.</p>
+    <button type="button" class="sec" id="otro">Enviar otro</button>
+  </div>
+</div></main>
+
+<script src="sfx.js"></script>
+<script src="comun.js"></script>
+<script>
+{
+  const $ = id => document.getElementById(id);
+  modoBajaVision();
+  recortar($('titulo'));
+  const sala = salaDeURL();
+  const aportes = [];
+
+  $('piezas').innerHTML = CATS.map(c => `<label class="pieza" style="--c:${c.color}"><input type="radio" name="pieza" value="${c.k}"><span class="nom">${c.one}</span><span class="quedan" id="q-${c.k}">quedan 5</span></label>`).join('');
+
+  function contar() {
+    const g = agrupar(aportes, new Set());
+    for (const c of CATS) {
+      const quedan = Math.max(0, MAX - g[c.k].length);
+      $('q-' + c.k).textContent = quedan ? 'quedan ' + quedan : 'completo';
+      const inp = document.querySelector(`input[value="${c.k}"]`);
+      inp.disabled = !quedan && !inp.checked;
+    }
+  }
+  document.querySelectorAll('input[name=pieza]').forEach(r => r.addEventListener('change', () => {
+    const c = CATS.find(x => x.k === r.value);
+    $('pista').textContent = c.hint;
+    $('txt').placeholder = c.k === 'mus' ? 'Artista – canción' : 'Escríbelo aquí';
+    $('err').textContent = '';
+    Sfx.play('tic');
+  }));
+  $('txt').addEventListener('input', () => { $('cuenta').textContent = $('txt').value.length; });
+
+  if (!sala) {
+    $('estado').textContent = 'Este enlace no tiene sala. Escanea otra vez el código QR de la pantalla.';
+    $('btn').disabled = true;
+  } else {
+    escuchar(sala, a => { aportes.push(a); contar(); }, ok => {
+      $('estado').textContent = ok ? 'Conectado con el tablero del salón.' : 'Reconectando…';
+    });
+  }
+
+  $('f').addEventListener('submit', async e => {
+    e.preventDefault();
+    const n = $('nom').value.trim();
+    const t = $('txt').value.trim();
+    const p = document.querySelector('input[name=pieza]:checked');
+    if (!n || !p || t.length < 3) Sfx.play('no');
+    if (!n) { $('err').textContent = 'Escribe tu nombre.'; $('nom').focus(); return; }
+    if (!p) { $('err').textContent = 'Escoge qué pieza te tocó.'; return; }
+    if (t.length < 3) { $('err').textContent = 'Escribe tu aporte.'; $('txt').focus(); return; }
+    $('btn').disabled = true;
+    $('btn').textContent = 'Enviando…';
+    $('err').textContent = '';
+    try {
+      await enviar(sala, { k: p.value, n, t });
+      $('f').hidden = true;
+      $('listo').classList.add('on');
+      Sfx.play('enviar');
+    } catch (_) {
+      Sfx.play('no');
+      $('err').textContent = 'No se pudo enviar. Revisa tu conexión e inténtalo otra vez.';
+    }
+    $('btn').disabled = false;
+    $('btn').textContent = 'Pegarlo en el tablero';
+  });
+
+  $('otro').onclick = () => {
+    $('txt').value = '';
+    $('cuenta').textContent = '0';
+    $('listo').classList.remove('on');
+    $('f').hidden = false;
+    $('txt').focus();
+  };
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Érase una vez lo nuestro</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Atkinson+Hyperlegible:wght@400;700&family=Permanent+Marker&family=Special+Elite&display=swap">
+<link rel="stylesheet" href="estilo.css">
+<style>
+.top { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 24px 40px; align-items: center; }
+.sub { margin: 18px 0 0; max-width: 58ch; font-size: 18px; }
+.qr { background: var(--paper); color: var(--ink); padding: 16px 16px 12px; text-align: center; transform: rotate(2deg); width: 250px; }
+.qr #qr { width: 210px; height: 210px; margin: 6px auto 8px; display: grid; place-items: center; }
+.qr #qr img, .qr #qr canvas { width: 210px !important; height: 210px !important; }
+.qr .mano { font-size: 22px; line-height: 1.1; }
+.qr .link { font-size: 12px; overflow-wrap: anywhere; display: block; color: var(--ink); }
+.contador { display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: baseline; margin-top: 18px; }
+.contador .num { font: 400 clamp(40px, 6vw, 64px)/1 "Archivo Black", sans-serif; color: var(--yel); }
+.board { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 22px; }
+.col h3 { margin: 0 0 22px; padding: 6px 12px; background: var(--c); color: #000; font: 400 20px/1.2 "Archivo Black", sans-serif; text-transform: uppercase; display: flex; justify-content: space-between; gap: 8px; transform: rotate(-1.5deg); }
+.slot { background: var(--paper); color: var(--ink); padding: 14px 14px 12px; margin-bottom: 22px; min-height: 92px; border-left: 6px solid var(--c); }
+.slot:nth-child(odd) { transform: rotate(-1.2deg); }
+.slot:nth-child(even) { transform: rotate(1deg); }
+.slot.vacio { background: transparent; color: #666; border: 2px dashed #444; display: flex; align-items: center; justify-content: center; font-size: 15px; }
+.slot.vacio::before { display: none; }
+.slot .quien { font-family: "Permanent Marker", cursive; font-size: 15px; color: #555; padding-right: 30px; }
+.slot .txt { font-size: 16px; line-height: 1.4; overflow-wrap: anywhere; }
+.slot .x { position: absolute; top: 4px; right: 4px; min-height: 32px; width: 32px; padding: 0; font-size: 18px; border: 0; background: transparent; color: #777; box-shadow: none; }
+.slot .x:hover { color: var(--red); transform: none; box-shadow: none; }
+.nuevo { animation: pega .5s ease-out; }
+@keyframes pega { from { opacity: 0; transform: scale(1.15) rotate(-6deg); } }
+.extra { font-size: 14px; color: var(--dim); margin: -8px 0 0; }
+.acciones { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: space-between; margin-bottom: 24px; }
+.acciones .btns { display: flex; flex-wrap: wrap; gap: 14px; }
+.guion-wrap { display: grid; grid-template-columns: minmax(0, 2.1fr) minmax(0, 1fr); gap: 28px; align-items: start; }
+.guion { background: var(--paper); color: var(--ink); padding: clamp(22px, 4vw, 52px); min-height: 260px; box-shadow: 10px 10px 0 var(--pink); }
+.guion h3 { margin: 0 0 6px; font: 400 clamp(28px, 4vw, 44px)/1.1 "Permanent Marker", cursive; transform: rotate(-1deg); }
+.guion .autores { margin: 0 0 26px; font-size: 14px; color: #555; }
+.guion .esc { font-weight: 700; text-transform: uppercase; text-decoration: underline; margin: 26px 0 10px; font-size: 17px; }
+.guion p { font-size: 19px; line-height: 1.7; margin: 0 0 12px; max-width: 68ch; }
+.guion .cue { color: #c8001e; margin: 6px 0 14px; font-size: 18px; }
+.guion .fin { text-align: right; font: 400 30px "Permanent Marker", cursive; margin-top: 26px; }
+.guion .vacio { color: #666; }
+.banda { background: #000; border: 3px solid var(--red); padding: 20px; position: sticky; top: 16px; }
+.banda h4 { margin: 0 0 4px; font: 400 20px "Archivo Black", sans-serif; text-transform: uppercase; color: var(--red); }
+.banda ol { margin: 14px 0 0; padding-left: 24px; }
+.banda li { margin-bottom: 12px; }
+.banda .de { display: block; font-size: 13px; color: var(--dim); }
+details.mano-a { margin-top: 34px; border-top: 2px dashed #333; padding-top: 18px; }
+details.mano-a summary { cursor: pointer; font: 400 16px "Archivo Black", sans-serif; text-transform: uppercase; color: var(--cyan); }
+.manual { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 2fr) auto; gap: 12px; align-items: end; margin-top: 8px; }
+.pie { display: flex; flex-wrap: wrap; gap: 14px 24px; align-items: center; justify-content: space-between; }
+html.bv .board { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 1000px) { .board { grid-template-columns: repeat(2, minmax(0, 1fr)); } .guion-wrap { grid-template-columns: minmax(0, 1fr); } .banda { position: static; } .manual { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+@media (max-width: 640px) { .top, .board, html.bv .board, .manual { grid-template-columns: minmax(0, 1fr); } .qr { margin: 0 auto; } .guion p { font-size: 17px; } }
+</style>
+</head>
+<body>
+<header class="band">
+  <div class="wrap top">
+    <div>
+      <h1 id="titulo">Érase una vez lo nuestro</h1>
+      <p class="sub">Veinte estudiantes, cinco por pieza: escenarios, personajes, situaciones cotidianas y música. Cada uno pone algo de su cultura y la historia se arma con eso. Aquí nadie quiere ser de otra parte.</p>
+      <div class="contador"><span class="num"><span id="n">0</span>/20</span><span class="estado" id="estado">Conectando…</span></div>
+    </div>
+    <div class="qr tape">
+      <div class="mano">Escanea o abre el enlace del chat</div>
+      <div id="qr" aria-label="Código QR para participar"></div>
+      <a class="link" id="link" href="#"></a>
+      <button type="button" class="sec" id="copiarLink" style="margin-top:10px;font-size:14px;min-height:44px;padding:6px 12px;width:100%">Copiar enlace para el chat</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="band" style="padding-top:8px"><div class="wrap">
+    <div class="board" id="board"></div>
+  </div></section>
+
+  <section class="band"><div class="wrap">
+    <div class="acciones">
+      <h2>El guion</h2>
+      <div class="btns">
+        <button id="armar" type="button">Armar la historia</button>
+        <button id="otra" type="button" class="sec">Otra versión</button>
+        <button id="copiar" type="button" class="sec">Copiar texto</button>
+      </div>
+    </div>
+    <div class="guion-wrap">
+      <article class="guion" id="guion" aria-live="polite"><p class="vacio">Cuando lleguen los aportes, toca «Armar la historia» y aquí aparece el guion, escena por escena.</p></article>
+      <aside class="banda">
+        <h4>Banda sonora</h4>
+        <div class="estado">Toca una canción para buscarla y ponerla.</div>
+        <ol id="musica"></ol>
+      </aside>
+    </div>
+    <p class="estado" id="msg" role="status"></p>
+
+    <details class="mano-a">
+      <summary>Agregar un aporte a mano</summary>
+      <form class="manual" id="manual">
+        <div><label class="t" for="mNom">Nombre</label><input id="mNom" maxlength="40" autocomplete="off"></div>
+        <div><label class="t" for="mCat">Pieza</label><select id="mCat"></select></div>
+        <div><label class="t" for="mTxt">Aporte</label><input id="mTxt" maxlength="160" autocomplete="off"></div>
+        <button type="submit">Pegar</button>
+      </form>
+      <p class="estado" id="mMsg" role="status"></p>
+    </details>
+  </div></section>
+
+  <footer class="band" style="padding-top:0"><div class="wrap pie">
+    <span class="estado">Sala: <b id="sala"></b>. Los aportes se borran solos en unas 12 horas.</span>
+    <button id="nueva" type="button" class="sec">Nueva sala</button>
+  </div></footer>
+</main>
+
+<div class="dlg" id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgT"><div>
+  <h3 id="dlgT" style="margin:0 0 8px;font:400 22px 'Archivo Black',sans-serif">¿Empezar una sala nueva?</h3>
+  <p style="margin:0 0 18px">El tablero queda vacío y aparece un QR nuevo. Los estudiantes tendrán que escanearlo otra vez.</p>
+  <div style="display:flex;gap:12px;flex-wrap:wrap"><button id="si" type="button">Sí, nueva sala</button><button id="no" type="button" class="sec">Cancelar</button></div>
+</div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="sfx.js"></script>
+<script src="comun.js"></script>
+<script>
+{
+  let sala = salaDeURL();
+  if (!sala) {
+    try { sala = localStorage.getItem('historia-sala'); } catch (_) {}
+    if (!sala || !/^[A-Za-z0-9_-]{8,64}$/.test(sala)) sala = nuevaSala();
+    history.replaceState(null, '', '?sala=' + sala);
+  }
+  try { localStorage.setItem('historia-sala', sala); } catch (_) {}
+
+  const KEY_OCULTOS = 'historia-ocultos-' + sala;
+  let ocultos = new Set();
+  try { ocultos = new Set(JSON.parse(localStorage.getItem(KEY_OCULTOS) || '[]')); } catch (_) {}
+  const aportes = [];
+  const yaPintados = new Set();
+  let semilla = 1;
+  const cargaInicial = Date.now();
+  let historia = null;
+
+  const $ = id => document.getElementById(id);
+  modoBajaVision();
+  recortar($('titulo'));
+  $('sala').textContent = sala;
+
+  // QR hacia la página de los estudiantes
+  const url = new URL('aporte.html', location.href);
+  url.search = '?sala=' + sala;
+  $('link').href = url.href;
+  $('link').textContent = url.href.replace(/^https?:\/\//, '');
+  if (window.QRCode) new QRCode($('qr'), { text: url.href, width: 210, height: 210, colorDark: '#121212', colorLight: '#f5f4ee', correctLevel: QRCode.CorrectLevel.M });
+  else $('qr').textContent = 'Abre el enlace de abajo';
+
+  $('copiarLink').onclick = async () => {
+    try { await navigator.clipboard.writeText(url.href); $('copiarLink').textContent = '¡Copiado! Pégalo en el chat'; Sfx.play('tic'); }
+    catch (_) { $('copiarLink').textContent = 'Copia el enlace de arriba a mano'; }
+    setTimeout(() => { $('copiarLink').textContent = 'Copiar enlace para el chat'; }, 3000);
+  };
+
+  $('mCat').innerHTML = CATS.map(c => `<option value="${c.k}">${c.one}</option>`).join('');
+
+  function pintar() {
+    const g = agrupar(aportes, ocultos);
+    const b = $('board');
+    b.textContent = '';
+    let n = 0;
+    for (const c of CATS) {
+      const col = el('div', 'col');
+      col.style.setProperty('--c', c.color);
+      const h = el('h3');
+      h.append(el('span', null, c.name), el('span', null, Math.min(g[c.k].length, MAX) + '/' + MAX));
+      col.append(h);
+      for (let i = 0; i < MAX; i++) {
+        const a = g[c.k][i];
+        if (!a) { col.append(el('div', 'slot vacio', 'esperando…')); continue; }
+        n++;
+        const s = el('div', 'slot tape');
+        if (!yaPintados.has(a.id)) { s.classList.add('nuevo'); yaPintados.add(a.id); }
+        s.append(el('div', 'quien', a.n || 'Sin nombre'), el('div', 'txt', a.t));
+        const x = el('button', 'x', '×');
+        x.type = 'button';
+        x.title = 'Quitar este aporte';
+        x.setAttribute('aria-label', 'Quitar el aporte de ' + (a.n || 'este estudiante'));
+        x.onclick = () => { Sfx.play('quitar'); ocultos.add(a.id); try { localStorage.setItem(KEY_OCULTOS, JSON.stringify([...ocultos])); } catch (_) {} pintar(); };
+        s.append(x);
+        col.append(s);
+      }
+      const sobran = g[c.k].length - MAX;
+      if (sobran > 0) col.append(el('p', 'extra', '+' + sobran + ' en espera (entran si quitas uno)'));
+      b.append(col);
+    }
+    $('n').textContent = n;
+    const m = $('musica');
+    m.textContent = '';
+    if (!g.mus.length) m.append(el('li', 'dim', 'Todavía no suena nada.'));
+    for (const a of g.mus.slice(0, MAX)) {
+      const li = el('li');
+      const l = el('a', null, a.t);
+      l.href = 'https://www.youtube.com/results?search_query=' + encodeURIComponent(a.t);
+      l.target = '_blank'; l.rel = 'noopener';
+      li.append(l, el('span', 'de', 'la trajo ' + (a.n || 'alguien')));
+      m.append(li);
+    }
+  }
+
+  // ---------- La máquina de historias ----------
+  function azar(seed) { let s = seed % 2147483647 || 7; return () => (s = s * 16807 % 2147483647) / 2147483647; }
+  function limpiar(t) { return t.trim().replace(/\s+/g, ' ').replace(/[.!¡¿?;,\s]+$/, ''); }
+  function min(t) { t = limpiar(t); return t.charAt(0).toLowerCase() + t.slice(1); }
+  function may(t) { t = limpiar(t); return t.charAt(0).toUpperCase() + t.slice(1); }
+  function lista(arr) { return arr.length < 2 ? arr.join('') : arr.slice(0, -1).join(', ') + ' y ' + arr[arr.length - 1]; }
+
+  function armar(seed) {
+    const g = agrupar(aportes, ocultos);
+    const R = azar(seed);
+    const uno = a => a[Math.floor(R() * a.length)];
+    const mezclar = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+    const E = mezclar(g.esc.slice(0, MAX)), P = mezclar(g.per.slice(0, MAX)), S = mezclar(g.sit.slice(0, MAX)), M = mezclar(g.mus.slice(0, MAX));
+    const n = Math.max(E.length, P.length, S.length, M.length);
+    const ciclo = (a, i) => a.length ? a[i % a.length] : null;
+
+    const titulos = ['Érase una vez lo nuestro', 'Aquí nadie quiere ser de otra parte', 'Crónica de un día cualquiera', 'Lo que suena en el barrio', 'Ciudad en movimiento', 'Nadie es gringo en esta historia'];
+    const entra = ['Entra {p}.', 'En primer plano: {p}.', 'La cámara se acerca a {p}.', 'Aparece {p}, como todos los días.', 'Por ahí anda {p}, sin saber que hoy es protagonista.'];
+    const pasa = ['Y pasa lo de siempre: {s}.', 'Nadie lo planeó, pero pasó: {s}.', 'Lo inevitable: {s}.', 'Así es un día normal por aquí: {s}.', 'De pronto, sin aviso: {s}.'];
+    const remate = ['Nadie se va. Nadie quiere estar en otra parte.', 'Aquí las cosas no se arreglan rápido, pero se arreglan entre todos.', 'Alguien se ríe. Siempre hay alguien que se ríe.', 'En una película gringa habría explosiones. Aquí hay algo mejor: gente.', 'Es poca cosa, dirá alguno. Para ellos es todo.', 'Alguien dice «eso solo pasa aquí», y lo dice con orgullo.'];
+    const suena = ['[SUENA: {m}]', '[DE FONDO, A TODO VOLUMEN: {m}]', '[ALGUIEN SUBE EL VOLUMEN: {m}]'];
+
+    const bloques = [{ tipo: 'h', txt: uno(titulos) }];
+    const autores = [...E, ...P, ...S, ...M].map(a => a.n).filter(Boolean);
+    bloques.push({ tipo: 'autores', txt: 'Un guion de ' + (autores.length ? lista([...new Set(autores)]) : 'todo el salón') + '.' });
+
+    const rEntra = mezclar(entra), rPasa = mezclar(pasa), rRemate = mezclar(remate);
+    for (let i = 0; i < n; i++) {
+      const e = ciclo(E, i), p = P[i] || null, s = S[i] || null, m = M[i] || null;
+      bloques.push({ tipo: 'esc', txt: 'Escena ' + (i + 1) + '. ' + (e ? limpiar(e.t) : 'En algún lugar del barrio') });
+      if (m && R() < .5) bloques.push({ tipo: 'cue', txt: uno(suena).replace('{m}', limpiar(m.t)) });
+      const frases = [];
+      if (p) frases.push(rEntra[i % rEntra.length].replace('{p}', min(p.t)));
+      if (s) frases.push(rPasa[i % rPasa.length].replace('{s}', min(s.t)));
+      if (frases.length) bloques.push({ tipo: 'p', txt: frases.join(' ') });
+      bloques.push({ tipo: 'p', txt: rRemate[i % rRemate.length] });
+      if (m && !bloques.some(b => b.tipo === 'cue' && b.txt.includes(limpiar(m.t)))) bloques.push({ tipo: 'cue', txt: uno(suena).replace('{m}', limpiar(m.t)) });
+    }
+
+    const personas = P.map(p => min(p.t));
+    const ultimo = ciclo(E, n - 1);
+    bloques.push({ tipo: 'esc', txt: 'Escena final. Todos los lugares a la vez' });
+    if (personas.length) bloques.push({ tipo: 'p', txt: 'Al final del día, sin ponerse de acuerdo, se encuentran todos' + (ultimo ? ' en ' + min(ultimo.t) : '') + ': ' + lista(personas) + '.' });
+    bloques.push({ tipo: 'p', txt: 'Rep, el de la novela, quería ser neoyorquino y terminó sin ser nada. Aquí nadie quiso ser de otra parte: esto es lo suyo, y les alcanza.' });
+    if (M.length) bloques.push({ tipo: 'cue', txt: '[SUENA OTRA VEZ, MÁS DURO: ' + limpiar(M[M.length - 1].t) + ']' });
+    bloques.push({ tipo: 'fin', txt: 'FIN' });
+    return bloques;
+  }
+
+  let escribiendo = 0;
+  function bloque(b) {
+    if (b.tipo === 'h') return el('h3', null, b.txt);
+    if (b.tipo === 'autores') return el('p', 'autores', b.txt);
+    if (b.tipo === 'esc') return el('div', 'esc', b.txt);
+    if (b.tipo === 'cue') return el('p', 'cue', b.txt);
+    if (b.tipo === 'fin') return el('div', 'fin', b.txt);
+    return el('p', null, b.txt);
+  }
+  function escribirHistoria() {
+    const gEl = $('guion');
+    gEl.textContent = '';
+    const turno = ++escribiendo;
+    const rapido = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let k = 0;
+    const paso = () => {
+      if (turno !== escribiendo) return;
+      const b = historia[k++];
+      gEl.append(bloque(b));
+      if (b.tipo === 'cue') Sfx.play('pista'); else if (b.tipo === 'fin') Sfx.play('campana'); else Sfx.play('tecla');
+      if (k < historia.length) setTimeout(paso, rapido ? 40 : 260);
+    };
+    paso();
+  }
+  function pintarHistoria() {
+    const gEl = $('guion');
+    gEl.textContent = '';
+    if (!historia) { gEl.append(el('p', 'vacio', 'Cuando lleguen los aportes, toca «Armar la historia» y aquí aparece el guion, escena por escena.')); return; }
+    for (const b of historia) {
+      if (b.tipo === 'h') gEl.append(el('h3', null, b.txt));
+      else if (b.tipo === 'autores') gEl.append(el('p', 'autores', b.txt));
+      else if (b.tipo === 'esc') gEl.append(el('div', 'esc', b.txt));
+      else if (b.tipo === 'cue') gEl.append(el('p', 'cue', b.txt));
+      else if (b.tipo === 'fin') gEl.append(el('div', 'fin', b.txt));
+      else gEl.append(el('p', null, b.txt));
+    }
+  }
+
+  function hacer(nueva) {
+    const g = agrupar(aportes, ocultos);
+    const faltan = CATS.filter(c => !g[c.k].length).map(c => c.one.toLowerCase());
+    if (faltan.length) { Sfx.play('no'); $('msg').textContent = 'Falta al menos un aporte de: ' + faltan.join(', ') + '.'; return; }
+    if (nueva) semilla = Math.floor(Math.random() * 2e9) + 1;
+    historia = armar(semilla);
+    escribirHistoria();
+    const total = CATS.reduce((a, c) => a + Math.min(g[c.k].length, MAX), 0);
+    $('msg').textContent = total < 20 ? 'Historia armada con ' + total + ' de 20 aportes. Si llegan más, vuelve a armarla.' : 'Historia armada con los 20 aportes.';
+    $('guion').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+  }
+  $('armar').onclick = () => hacer(false);
+  $('otra').onclick = () => hacer(true);
+  $('copiar').onclick = async () => {
+    if (!historia) { $('msg').textContent = 'Primero arma la historia.'; return; }
+    const txt = historia.map(b => b.tipo === 'esc' ? '\n' + b.txt.toUpperCase() : b.txt).join('\n');
+    try { await navigator.clipboard.writeText(txt); Sfx.play('tic'); $('msg').textContent = 'Texto copiado.'; }
+    catch (_) { $('msg').textContent = 'No se pudo copiar: selecciona el guion y cópialo a mano.'; }
+  };
+
+  $('manual').addEventListener('submit', async e => {
+    e.preventDefault();
+    const t = $('mTxt').value.trim();
+    if (!t) { $('mMsg').textContent = 'Escribe el aporte.'; return; }
+    $('mMsg').textContent = 'Enviando…';
+    try { await enviar(sala, { k: $('mCat').value, n: $('mNom').value.trim(), t }); $('mTxt').value = ''; $('mNom').value = ''; $('mMsg').textContent = 'Pegado en el tablero.'; }
+    catch (_) { $('mMsg').textContent = 'No se pudo enviar. Revisa la conexión a internet.'; }
+  });
+
+  $('nueva').onclick = () => $('dlg').classList.add('on');
+  $('no').onclick = () => $('dlg').classList.remove('on');
+  $('si').onclick = () => { try { localStorage.removeItem('historia-sala'); } catch (_) {} location.href = location.pathname + '?sala=' + nuevaSala(); };
+
+  let reloj = setTimeout(() => { $('estado').textContent = 'Sin conexión con el servicio de mensajes. Revisa el internet.'; }, 10000);
+  escuchar(sala, a => { aportes.push(a); pintar(); if (Date.now() - cargaInicial > 2500) Sfx.play('pega'); }, ok => {
+    clearTimeout(reloj);
+    $('estado').innerHTML = '';
+    if (ok) { $('estado').append('En vivo: los aportes aparecen solos.'); }
+    else { $('estado').append('Reconectando…'); }
+  });
+  pintar();
+}
+</script>
+</body>
+</html>

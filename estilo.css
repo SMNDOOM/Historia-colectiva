@@ -1,0 +1,85 @@
+/* VOICE fanzine punk de los 90, fotocopiado, como un libro de Efraím Medina Reyes
+   IDEA un tablero de papeles pegados con cinta sobre una pared negra; la historia sale como un guion a máquina
+   PICTURE el tablero de 4 x 5 que se llena en vivo, con letras recortadas encima
+   COLOUR negro, papel fotocopia, rosado fluorescente, amarillo ácido, cian, rojo
+   TYPE Archivo Black (recortes y rótulos) + Special Elite (máquina de escribir) + Permanent Marker (a mano)
+   LAYOUT título recortado y QR arriba, tablero a lo ancho, guion abajo; en el celular, una columna */
+:root { color-scheme: dark; --bg: #0c0c0c; --paper: #f5f4ee; --ink: #121212; --dim: #9a9a9a; --pink: #ff2d8a; --yel: #f2ff3a; --cyan: #3be8ff; --red: #ff3d2e; }
+* { box-sizing: border-box; min-width: 0; }
+html, body { margin: 0; }
+body { background: var(--bg); color: #f2f2f2; font: 17px/1.55 "Special Elite", "Courier New", monospace; overflow-x: clip; }
+body::before { content: ""; position: fixed; inset: 0; pointer-events: none; opacity: .09; z-index: 50; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+.band { padding: clamp(22px, 3.5vw, 48px) max(4vw, 16px); }
+.wrap { max-width: 1240px; margin: 0 auto; }
+h1 { margin: 0; font: 400 clamp(30px, 5.4vw, 64px)/1.25 "Archivo Black", Impact, sans-serif; }
+h1 .palabra { display: inline-block; white-space: nowrap; margin-right: .25em; }
+.r { display: inline-block; padding: 0 .08em; margin: 0 .02em; transform: rotate(var(--rot)); }
+.r0 { background: var(--paper); color: var(--ink); }
+.r1 { background: var(--pink); color: #000; font-family: "Special Elite", monospace; }
+.r2 { background: #000; color: var(--yel); border: 2px solid var(--yel); }
+.r3 { background: var(--yel); color: #000; font-family: "Permanent Marker", cursive; }
+.r4 { background: var(--cyan); color: #000; }
+h2 { margin: 0; font: 400 clamp(26px, 3.4vw, 40px)/1.1 "Archivo Black", Impact, sans-serif; text-transform: uppercase; }
+.mano { font-family: "Permanent Marker", cursive; }
+.dim { color: var(--dim); }
+a { color: var(--yel); }
+.tape { position: relative; }
+.tape::before { content: ""; position: absolute; top: -10px; left: 50%; width: 74px; height: 20px; transform: translateX(-50%) rotate(-3deg); background: rgba(255, 255, 210, .55); box-shadow: 0 1px 2px rgba(0,0,0,.3); }
+button, .boton { font: 400 17px "Archivo Black", Impact, sans-serif; text-transform: uppercase; min-height: 48px; padding: 10px 20px; border: 3px solid #000; background: var(--pink); color: #000; cursor: pointer; box-shadow: 4px 4px 0 var(--yel); text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
+button:hover { transform: translate(-1px, -1px); box-shadow: 5px 5px 0 var(--yel); }
+button:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--yel); }
+button.sec { background: var(--paper); box-shadow: 4px 4px 0 var(--cyan); }
+button:disabled { opacity: .45; cursor: not-allowed; transform: none; }
+button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible, label.pieza:focus-within { outline: 3px solid var(--cyan); outline-offset: 3px; }
+input, textarea, select { width: 100%; font: 17px "Special Elite", "Courier New", monospace; padding: 12px; border: 3px solid #000; background: var(--paper); color: var(--ink); border-radius: 0; }
+textarea { min-height: 120px; resize: vertical; }
+label.t { display: block; font: 400 15px "Archivo Black", sans-serif; text-transform: uppercase; margin: 16px 0 6px; color: var(--yel); }
+.estado { font-size: 15px; color: var(--dim); }
+.estado b { color: var(--yel); font-weight: 400; }
+.dlg { position: fixed; inset: 0; background: rgba(0,0,0,.7); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 60; }
+.dlg.on { display: flex; }
+.dlg > div { background: var(--paper); color: var(--ink); padding: 24px; max-width: 440px; border: 3px solid #000; box-shadow: 8px 8px 0 var(--pink); }
+@media (prefers-reduced-motion: reduce) { button:hover, button:active { transform: none; } .nuevo { animation: none !important; } }
+
+/* ---------- Modo baja visión (lo activa cada persona en su dispositivo) ---------- */
+.bv-bar { display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end; padding: 10px max(4vw, 16px) 0; }
+.bv-bar button { font-size: 15px; min-height: 44px; padding: 8px 16px; background: var(--paper); box-shadow: 3px 3px 0 var(--cyan); text-transform: none; }
+html.bv .bv-bar button { background: #ffef00; color: #000; box-shadow: none; border: 3px solid #fff; font-size: 20px; }
+html.bv body { background: #000; color: #fff; font: 22px/1.6 "Atkinson Hyperlegible", Verdana, Arial, sans-serif; }
+html.bv body::before, html.bv .tape::before { display: none; }
+html.bv *, html.bv *::before, html.bv *::after { transform: none !important; animation: none !important; transition: none !important; box-shadow: none !important; letter-spacing: 0 !important; }
+html.bv h1, html.bv h2, html.bv h3, html.bv h4, html.bv .r, html.bv .mano, html.bv button, html.bv label.t, html.bv input, html.bv textarea, html.bv select { font-family: "Atkinson Hyperlegible", Verdana, Arial, sans-serif !important; font-weight: 700; }
+html.bv h1 { font-size: clamp(34px, 6vw, 56px); line-height: 1.2; }
+html.bv .r { background: none !important; color: #ffef00 !important; border: 0 !important; padding: 0 !important; margin: 0 !important; }
+html.bv .estado, html.bv .dim, html.bv .extra, html.bv .pista, html.bv .banda .de, html.bv .cuenta { color: #fff !important; font-size: 19px !important; }
+html.bv a { color: #ffef00; text-decoration-thickness: 3px; }
+html.bv button { font-size: 21px; min-height: 56px; border: 3px solid #fff; background: #ffef00; color: #000; }
+html.bv button.sec { background: #fff; }
+html.bv input, html.bv textarea, html.bv select { font-size: 22px; background: #fff; color: #000; border: 3px solid #ffef00; }
+html.bv label.t { font-size: 20px; color: #ffef00; }
+html.bv :focus-visible, html.bv label.pieza:focus-within { outline: 5px solid #00e5ff !important; outline-offset: 3px; }
+html.bv .slot { background: #fff; color: #000; border: 3px solid #fff; border-left-width: 12px; }
+html.bv .slot .txt { font-size: 23px; line-height: 1.35; }
+html.bv .slot .quien { font-size: 19px; color: #000; font-weight: 700; }
+html.bv .slot .x { font-size: 28px; width: 44px; min-height: 44px; color: #000; background: #fff; border: 0; }
+html.bv .slot.vacio { background: transparent; color: #fff; border: 3px dashed #fff; font-size: 19px; }
+html.bv .col h3 { font-size: 24px; color: #000; }
+html.bv .guion { background: #fff; color: #000; }
+html.bv .guion h3 { font-size: clamp(32px, 4vw, 46px); }
+html.bv .guion p { font-size: 26px; line-height: 1.6; }
+html.bv .guion .esc { font-size: 24px; }
+html.bv .guion .cue { color: #9b0000; font-weight: 700; font-size: 24px; }
+html.bv .guion .autores { font-size: 19px; color: #000; }
+html.bv .banda { border-color: #fff; }
+html.bv .banda h4 { color: #ffef00; font-size: 24px; }
+html.bv .banda li { font-size: 22px; }
+html.bv label.pieza { background: #fff; color: #000; border: 3px solid #fff; border-left-width: 12px; }
+html.bv label.pieza .nom { font-size: 22px; }
+html.bv label.pieza .quedan { font-size: 19px; color: #000; }
+html.bv label.pieza:has(input:checked) { outline: 5px solid #ffef00; }
+html.bv .dlg > div { background: #fff; color: #000; border: 4px solid #ffef00; font-size: 22px; }
+html.bv .sub, html.bv .intro { font-size: 22px; }
+html.bv #lblPieza { font: 700 20px "Atkinson Hyperlegible", Verdana, sans-serif !important; color: #ffef00 !important; }
+html.bv label.pieza .nom, html.bv .slot .quien, html.bv .col h3, html.bv .contador .num, html.bv .guion .fin, html.bv .listo .big { font-family: "Atkinson Hyperlegible", Verdana, Arial, sans-serif !important; font-weight: 700; }
+html.bv label.pieza .nom { overflow-wrap: anywhere; }
+html.bv .listo p { font-size: 22px; }
