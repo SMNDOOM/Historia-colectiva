@@ -39,6 +39,8 @@
 .guion .autores { margin: 0 0 26px; font-size: 14px; color: #555; }
 .guion .esc { font-weight: 700; text-transform: uppercase; text-decoration: underline; margin: 26px 0 10px; font-size: 17px; }
 .guion p { font-size: 19px; line-height: 1.7; margin: 0 0 12px; max-width: 68ch; }
+.guion .mt { font: 400 22px/1.2 "Archivo Black", Impact, sans-serif; margin: 30px 0 10px; padding: 4px 12px; background: var(--yel); color: #000; display: inline-block; transform: rotate(-1deg); }
+html.bv .guion .mt { font-family: "Atkinson Hyperlegible", Verdana, sans-serif !important; font-size: 26px; transform: none; }
 .guion .cue { color: #c8001e; margin: 6px 0 14px; font-size: 18px; }
 .guion .fin { text-align: right; font: 400 30px "Permanent Marker", cursive; margin-top: 26px; }
 .guion .vacio { color: #666; }
@@ -80,7 +82,7 @@ html.bv .board { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 
   <section class="band"><div class="wrap">
     <div class="acciones">
-      <h2>El guion</h2>
+      <h2>Los microcuentos</h2>
       <div class="btns">
         <button id="armar" type="button">Armar la historia</button>
         <button id="otra" type="button" class="sec">Otra versión</button>
@@ -88,7 +90,7 @@ html.bv .board { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       </div>
     </div>
     <div class="guion-wrap">
-      <article class="guion" id="guion" aria-live="polite"><p class="vacio">Cuando lleguen los aportes, toca «Armar la historia» y aquí aparece el guion, escena por escena.</p></article>
+      <article class="guion" id="guion" aria-live="polite"><p class="vacio">Cuando lleguen los aportes, toca «Armar la historia» y aquí aparecen los microcuentos, uno por uno.</p></article>
       <aside class="banda">
         <h4>Banda sonora</h4>
         <div class="estado">Toca una canción para buscarla y ponerla.</div>
@@ -218,41 +220,61 @@ html.bv .board { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   function armar(seed) {
     const g = agrupar(aportes, ocultos);
     const R = azar(seed);
-    const uno = a => a[Math.floor(R() * a.length)];
     const mezclar = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
     const E = mezclar(g.esc.slice(0, MAX)), P = mezclar(g.per.slice(0, MAX)), S = mezclar(g.sit.slice(0, MAX)), M = mezclar(g.mus.slice(0, MAX));
     const n = Math.max(E.length, P.length, S.length, M.length);
     const ciclo = (a, i) => a.length ? a[i % a.length] : null;
 
-    const titulos = ['Érase una vez lo nuestro', 'Aquí nadie quiere ser de otra parte', 'Crónica de un día cualquiera', 'Lo que suena en el barrio', 'Ciudad en movimiento', 'Nadie es gringo en esta historia'];
-    const entra = ['Entra {p}.', 'En primer plano: {p}.', 'La cámara se acerca a {p}.', 'Aparece {p}, como todos los días.', 'Por ahí anda {p}, sin saber que hoy es protagonista.'];
-    const pasa = ['Y pasa lo de siempre: {s}.', 'Nadie lo planeó, pero pasó: {s}.', 'Lo inevitable: {s}.', 'Así es un día normal por aquí: {s}.', 'De pronto, sin aviso: {s}.'];
-    const remate = ['Nadie se va. Nadie quiere estar en otra parte.', 'Aquí las cosas no se arreglan rápido, pero se arreglan entre todos.', 'Alguien se ríe. Siempre hay alguien que se ríe.', 'En una película gringa habría explosiones. Aquí hay algo mejor: gente.', 'Es poca cosa, dirá alguno. Para ellos es todo.', 'Alguien dice «eso solo pasa aquí», y lo dice con orgullo.'];
-    const suena = ['[SUENA: {m}]', '[DE FONDO, A TODO VOLUMEN: {m}]', '[ALGUIEN SUBE EL VOLUMEN: {m}]'];
+    // Plantillas de microcuento: inicio, conflicto, música y remate.
+    const inicio = mezclar([
+      '{P} llevaba toda la vida en {e}.',
+      'Nadie conocía {e} mejor que {p}.',
+      'Todas las tardes, en {e}, se veía a {p}.',
+      'En {e} vivía {p}, y eso ya era decir bastante.',
+      'Si uno pasaba por {e}, tarde o temprano se encontraba con {p}.'
+    ]);
+    const nudo = mezclar([
+      'Pero ese día pasó lo de siempre: {s}.',
+      'Hasta que, como cada semana, {s}.',
+      'Entonces ocurrió lo inevitable: {s}.',
+      'Y justo cuando todo iba bien, {s}.',
+      'Nadie lo vio venir, aunque pasa siempre: {s}.'
+    ]);
+    const musica = mezclar([
+      'De un radio salió «{m}», y el problema se hizo más pequeño.',
+      'Alguien puso «{m}» y nadie se quejó.',
+      'Sonó «{m}», y medio barrio se puso a cantar.',
+      'Una vecina subió el volumen: era «{m}».',
+      'Para pasar el mal rato, alguien silbó «{m}».'
+    ]);
+    const remate = mezclar([
+      'Al otro día pasó lo mismo. Y a nadie le importó.',
+      'Un turista preguntó si eso era normal. «Aquí sí», le dijeron, orgullosos.',
+      'Fue un día cualquiera. Por eso mismo fue perfecto.',
+      'Nadie pensó en irse a otra parte. Ni siquiera un momento.',
+      'Cuando todo se calmó, nadie se acordaba del problema; todos se acordaban de la canción.'
+    ]);
+    const solo = { e: 'algún lugar del barrio', p: 'alguien del barrio', s: 'pasó algo de todos los días' };
 
-    const bloques = [{ tipo: 'h', txt: uno(titulos) }];
+    const bloques = [{ tipo: 'h', txt: 'Érase una vez lo nuestro' }];
     const autores = [...E, ...P, ...S, ...M].map(a => a.n).filter(Boolean);
-    bloques.push({ tipo: 'autores', txt: 'Un guion de ' + (autores.length ? lista([...new Set(autores)]) : 'todo el salón') + '.' });
+    bloques.push({ tipo: 'autores', txt: n + (n === 1 ? ' microcuento' : ' microcuentos') + ' de ' + (autores.length ? lista([...new Set(autores)]) : 'todo el salón') + '.' });
 
-    const rEntra = mezclar(entra), rPasa = mezclar(pasa), rRemate = mezclar(remate);
     for (let i = 0; i < n; i++) {
-      const e = ciclo(E, i), p = P[i] || null, s = S[i] || null, m = M[i] || null;
-      bloques.push({ tipo: 'esc', txt: 'Escena ' + (i + 1) + '. ' + (e ? limpiar(e.t) : 'En algún lugar del barrio') });
-      if (m && R() < .5) bloques.push({ tipo: 'cue', txt: uno(suena).replace('{m}', limpiar(m.t)) });
-      const frases = [];
-      if (p) frases.push(rEntra[i % rEntra.length].replace('{p}', min(p.t)));
-      if (s) frases.push(rPasa[i % rPasa.length].replace('{s}', min(s.t)));
-      if (frases.length) bloques.push({ tipo: 'p', txt: frases.join(' ') });
-      bloques.push({ tipo: 'p', txt: rRemate[i % rRemate.length] });
-      if (m && !bloques.some(b => b.tipo === 'cue' && b.txt.includes(limpiar(m.t)))) bloques.push({ tipo: 'cue', txt: uno(suena).replace('{m}', limpiar(m.t)) });
+      const e = ciclo(E, i), p = P[i] || ciclo(P, i), s = S[i] || ciclo(S, i), m = M[i] || null;
+      const ee = e ? min(e.t) : solo.e, pp = p ? min(p.t) : solo.p, ss = s ? min(s.t) : solo.s;
+      bloques.push({ tipo: 'mt', txt: (i + 1) + '. ' + (e ? may(e.t) : 'En el barrio') });
+      const frases = [
+        inicio[i % inicio.length].replace('{P}', may(pp)).replace('{p}', pp).replace('{e}', ee),
+        nudo[i % nudo.length].replace('{s}', ss)
+      ];
+      if (m) frases.push(musica[i % musica.length].replace('{m}', limpiar(m.t)));
+      frases.push(remate[i % remate.length]);
+      bloques.push({ tipo: 'p', txt: frases.join(' ') });
     }
 
-    const personas = P.map(p => min(p.t));
-    const ultimo = ciclo(E, n - 1);
-    bloques.push({ tipo: 'esc', txt: 'Escena final. Todos los lugares a la vez' });
-    if (personas.length) bloques.push({ tipo: 'p', txt: 'Al final del día, sin ponerse de acuerdo, se encuentran todos' + (ultimo ? ' en ' + min(ultimo.t) : '') + ': ' + lista(personas) + '.' });
+    bloques.push({ tipo: 'mt', txt: 'Epílogo' });
     bloques.push({ tipo: 'p', txt: 'Rep, el de la novela, quería ser neoyorquino y terminó sin ser nada. Aquí nadie quiso ser de otra parte: esto es lo suyo, y les alcanza.' });
-    if (M.length) bloques.push({ tipo: 'cue', txt: '[SUENA OTRA VEZ, MÁS DURO: ' + limpiar(M[M.length - 1].t) + ']' });
     bloques.push({ tipo: 'fin', txt: 'FIN' });
     return bloques;
   }
@@ -262,6 +284,7 @@ html.bv .board { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     if (b.tipo === 'h') return el('h3', null, b.txt);
     if (b.tipo === 'autores') return el('p', 'autores', b.txt);
     if (b.tipo === 'esc') return el('div', 'esc', b.txt);
+    if (b.tipo === 'mt') return el('div', 'mt', b.txt);
     if (b.tipo === 'cue') return el('p', 'cue', b.txt);
     if (b.tipo === 'fin') return el('div', 'fin', b.txt);
     return el('p', null, b.txt);
@@ -284,11 +307,12 @@ html.bv .board { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   function pintarHistoria() {
     const gEl = $('guion');
     gEl.textContent = '';
-    if (!historia) { gEl.append(el('p', 'vacio', 'Cuando lleguen los aportes, toca «Armar la historia» y aquí aparece el guion, escena por escena.')); return; }
+    if (!historia) { gEl.append(el('p', 'vacio', 'Cuando lleguen los aportes, toca «Armar la historia» y aquí aparecen los microcuentos, uno por uno.')); return; }
     for (const b of historia) {
       if (b.tipo === 'h') gEl.append(el('h3', null, b.txt));
       else if (b.tipo === 'autores') gEl.append(el('p', 'autores', b.txt));
       else if (b.tipo === 'esc') gEl.append(el('div', 'esc', b.txt));
+      else if (b.tipo === 'mt') gEl.append(el('div', 'mt', b.txt));
       else if (b.tipo === 'cue') gEl.append(el('p', 'cue', b.txt));
       else if (b.tipo === 'fin') gEl.append(el('div', 'fin', b.txt));
       else gEl.append(el('p', null, b.txt));
@@ -310,9 +334,9 @@ html.bv .board { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   $('otra').onclick = () => hacer(true);
   $('copiar').onclick = async () => {
     if (!historia) { $('msg').textContent = 'Primero arma la historia.'; return; }
-    const txt = historia.map(b => b.tipo === 'esc' ? '\n' + b.txt.toUpperCase() : b.txt).join('\n');
+    const txt = historia.map(b => (b.tipo === 'esc' || b.tipo === 'mt') ? '\n' + b.txt.toUpperCase() : b.txt).join('\n');
     try { await navigator.clipboard.writeText(txt); Sfx.play('tic'); $('msg').textContent = 'Texto copiado.'; }
-    catch (_) { $('msg').textContent = 'No se pudo copiar: selecciona el guion y cópialo a mano.'; }
+    catch (_) { $('msg').textContent = 'No se pudo copiar: selecciona los microcuentos y cópialos a mano.'; }
   };
 
   $('manual').addEventListener('submit', async e => {
