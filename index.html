@@ -41,6 +41,11 @@
 .guion p { font-size: 19px; line-height: 1.7; margin: 0 0 12px; max-width: 68ch; }
 .guion .mt { font: 400 22px/1.2 "Archivo Black", Impact, sans-serif; margin: 30px 0 10px; padding: 4px 12px; background: var(--yel); color: #000; display: inline-block; transform: rotate(-1deg); }
 html.bv .guion .mt { font-family: "Atkinson Hyperlegible", Verdana, sans-serif !important; font-size: 26px; transform: none; }
+.guion .acot { font-style: italic; color: #444; }
+.guion .linea { margin: 0 0 6px 28px; }
+.guion .linea b { font: 400 17px "Archivo Black", Impact, sans-serif; letter-spacing: .02em; margin-right: 6px; }
+html.bv .guion .acot { color: #000; }
+html.bv .guion .linea b { font-family: "Atkinson Hyperlegible", Verdana, sans-serif !important; font-weight: 700; font-size: 22px; }
 .guion .cue { color: #c8001e; margin: 6px 0 14px; font-size: 18px; }
 .guion .fin { text-align: right; font: 400 30px "Permanent Marker", cursive; margin-top: 26px; }
 .guion .vacio { color: #666; }
@@ -82,7 +87,7 @@ html.bv .board { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 
   <section class="band"><div class="wrap">
     <div class="acciones">
-      <h2>Los microcuentos</h2>
+      <h2>Las microescenas</h2>
       <div class="btns">
         <button id="armar" type="button">Armar la historia</button>
         <button id="otra" type="button" class="sec">Otra versión</button>
@@ -90,7 +95,7 @@ html.bv .board { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       </div>
     </div>
     <div class="guion-wrap">
-      <article class="guion" id="guion" aria-live="polite"><p class="vacio">Cuando lleguen los aportes, toca «Armar la historia» y aquí aparecen los microcuentos, uno por uno.</p></article>
+      <article class="guion" id="guion" aria-live="polite"><p class="vacio">Cuando lleguen los aportes, toca «Armar la historia» y aquí aparecen las microescenas, una por una.</p></article>
       <aside class="banda">
         <h4>Banda sonora</h4>
         <div class="estado">Toca una canción para buscarla y ponerla.</div>
@@ -217,6 +222,15 @@ html.bv .board { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   function may(t) { t = limpiar(t); return t.charAt(0).toUpperCase() + t.slice(1); }
   function lista(arr) { return arr.length < 2 ? arr.join('') : arr.slice(0, -1).join(', ') + ' y ' + arr[arr.length - 1]; }
 
+  // Nombre corto para el diálogo: «Una abuela que vende bollos» -> «LA ABUELA».
+  function nombreCorto(t) {
+    const w = limpiar(t).replace(/[.,;:¡!¿?«»"]/g, '').split(' ').filter(Boolean);
+    const art = { un: 'EL', una: 'LA', el: 'EL', la: 'LA', unos: 'LOS', unas: 'LAS', los: 'LOS', las: 'LAS', mi: 'MI', su: 'SU' };
+    const a = art[(w[0] || '').toLowerCase()];
+    if (a && w[1]) return (a + ' ' + w[1]).toUpperCase();
+    return w.slice(0, 2).join(' ').toUpperCase() || 'ALGUIEN';
+  }
+
   function armar(seed) {
     const g = agrupar(aportes, ocultos);
     const R = azar(seed);
@@ -225,56 +239,39 @@ html.bv .board { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     const n = Math.max(E.length, P.length, S.length, M.length);
     const ciclo = (a, i) => a.length ? a[i % a.length] : null;
 
-    // Plantillas de microcuento: inicio, conflicto, música y remate.
-    const inicio = mezclar([
-      '{P} llevaba toda la vida en {e}.',
-      'Nadie conocía {e} mejor que {p}.',
-      'Todas las tardes, en {e}, se veía a {p}.',
-      'En {e} vivía {p}, y eso ya era decir bastante.',
-      'Si uno pasaba por {e}, tarde o temprano se encontraba con {p}.'
-    ]);
-    const nudo = mezclar([
-      'Pero ese día pasó lo de siempre: {s}.',
-      'Hasta que, como cada semana, {s}.',
-      'Entonces ocurrió lo inevitable: {s}.',
-      'Y justo cuando todo iba bien, {s}.',
-      'Nadie lo vio venir, aunque pasa siempre: {s}.'
-    ]);
-    const musica = mezclar([
-      'De un radio salió «{m}», y el problema se hizo más pequeño.',
-      'Alguien puso «{m}» y nadie se quejó.',
-      'Sonó «{m}», y medio barrio se puso a cantar.',
-      'Una vecina subió el volumen: era «{m}».',
-      'Para pasar el mal rato, alguien silbó «{m}».'
-    ]);
-    const remate = mezclar([
-      'Al otro día pasó lo mismo. Y a nadie le importó.',
-      'Un turista preguntó si eso era normal. «Aquí sí», le dijeron, orgullosos.',
-      'Fue un día cualquiera. Por eso mismo fue perfecto.',
-      'Nadie pensó en irse a otra parte. Ni siquiera un momento.',
-      'Cuando todo se calmó, nadie se acordaba del problema; todos se acordaban de la canción.'
-    ]);
-    const solo = { e: 'algún lugar del barrio', p: 'alguien del barrio', s: 'pasó algo de todos los días' };
+    // Plantillas de microescena: acotación, tres líneas de diálogo y la canción.
+    const entra = mezclar(['Entra {p}.', 'Aparece {p}, como todos los días.', 'En primer plano: {p}.', 'La cámara se acerca a {p}.', 'Por ahí anda {p}.']);
+    const pasa = mezclar(['De pronto, {s}.', 'Y pasa lo de siempre: {s}.', 'Sin aviso, {s}.', 'Lo inevitable: {s}.', 'Justo en ese momento, {s}.']);
+    const voces = mezclar(['UNA VECINA', 'EL TENDERO', 'UN PRIMO', 'LA SEÑORA DE LA ESQUINA', 'UN PELADO DEL BARRIO']);
+    const dice1 = mezclar(['¿Otra vez? ¡Ombe, no puede ser!', '¡Ajá! ¿Y ahora qué hacemos?', 'Yo sabía que hoy iba a pasar.', 'Esto solo pasa aquí, ¿cierto?', 'Tranquilos, que esto se arregla.']);
+    const responde = mezclar(['Lo de siempre: esperar y reírnos.', 'Ponga música, pues.', 'Aquí nadie se va, ¿oyó?', 'Relájese, que así somos.', 'Lo arreglamos entre todos, como siempre.']);
+    const cierra = mezclar(['Ah, bueno. Entonces que suene.', 'Así sí.', 'Por eso no me cambio por nadie.', 'Súbale, súbale.', 'Ya ni me acuerdo del problema.']);
+    const suena = mezclar(['[SUENA: {m}]', '[ALGUIEN SUBE EL VOLUMEN: {m}]', '[DE UN RADIO SALE: {m}]', '[DE FONDO, A TODO VOLUMEN: {m}]', '[TODOS CANTAN: {m}]']);
+    const solo = { e: 'En algún lugar del barrio', p: 'alguien del barrio', s: 'pasa algo de todos los días' };
 
     const bloques = [{ tipo: 'h', txt: 'Érase una vez lo nuestro' }];
     const autores = [...E, ...P, ...S, ...M].map(a => a.n).filter(Boolean);
-    bloques.push({ tipo: 'autores', txt: n + (n === 1 ? ' microcuento' : ' microcuentos') + ' de ' + (autores.length ? lista([...new Set(autores)]) : 'todo el salón') + '.' });
+    bloques.push({ tipo: 'autores', txt: n + (n === 1 ? ' microescena' : ' microescenas') + ' de ' + (autores.length ? lista([...new Set(autores)]) : 'todo el salón') + '.' });
 
+    const nombres = [];
     for (let i = 0; i < n; i++) {
       const e = ciclo(E, i), p = P[i] || ciclo(P, i), s = S[i] || ciclo(S, i), m = M[i] || null;
-      const ee = e ? min(e.t) : solo.e, pp = p ? min(p.t) : solo.p, ss = s ? min(s.t) : solo.s;
-      bloques.push({ tipo: 'mt', txt: (i + 1) + '. ' + (e ? may(e.t) : 'En el barrio') });
-      const frases = [
-        inicio[i % inicio.length].replace('{P}', may(pp)).replace('{p}', pp).replace('{e}', ee),
-        nudo[i % nudo.length].replace('{s}', ss)
-      ];
-      if (m) frases.push(musica[i % musica.length].replace('{m}', limpiar(m.t)));
-      frases.push(remate[i % remate.length]);
-      bloques.push({ tipo: 'p', txt: frases.join(' ') });
+      const quien = p ? nombreCorto(p.t) : 'ALGUIEN';
+      if (p) nombres.push(quien);
+      const voz = voces[i % voces.length];
+      bloques.push({ tipo: 'esc', txt: 'Escena ' + (i + 1) + '. ' + (e ? limpiar(e.t) : solo.e) });
+      bloques.push({ tipo: 'acot', txt: entra[i % entra.length].replace('{p}', p ? min(p.t) : solo.p) + ' ' + pasa[i % pasa.length].replace('{s}', s ? min(s.t) : solo.s) });
+      bloques.push({ tipo: 'dlg', quien, txt: dice1[i % dice1.length] });
+      bloques.push({ tipo: 'dlg', quien: voz, txt: responde[i % responde.length] });
+      bloques.push({ tipo: 'dlg', quien, txt: cierra[i % cierra.length] });
+      if (m) bloques.push({ tipo: 'cue', txt: suena[i % suena.length].replace('{m}', limpiar(m.t)) });
     }
 
-    bloques.push({ tipo: 'mt', txt: 'Epílogo' });
-    bloques.push({ tipo: 'p', txt: 'Rep, el de la novela, quería ser neoyorquino y terminó sin ser nada. Aquí nadie quiso ser de otra parte: esto es lo suyo, y les alcanza.' });
+    bloques.push({ tipo: 'esc', txt: 'Escena final. Todos los lugares a la vez' });
+    bloques.push({ tipo: 'acot', txt: 'Se encuentran todos: ' + (nombres.length ? lista(nombres.map(x => x.toLowerCase())) : 'los del barrio') + '.' });
+    bloques.push({ tipo: 'dlg', quien: 'TODOS', txt: '¡Que suene otra vez!' });
+    bloques.push({ tipo: 'acot', txt: 'Rep, el de la novela, quería ser neoyorquino y terminó sin ser nada. Aquí nadie quiso ser de otra parte: esto es lo suyo, y les alcanza.' });
+    if (M.length) bloques.push({ tipo: 'cue', txt: '[SUENA OTRA VEZ, MÁS DURO: ' + limpiar(M[M.length - 1].t) + ']' });
     bloques.push({ tipo: 'fin', txt: 'FIN' });
     return bloques;
   }
@@ -285,6 +282,8 @@ html.bv .board { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     if (b.tipo === 'autores') return el('p', 'autores', b.txt);
     if (b.tipo === 'esc') return el('div', 'esc', b.txt);
     if (b.tipo === 'mt') return el('div', 'mt', b.txt);
+    if (b.tipo === 'acot') return el('p', 'acot', b.txt);
+    if (b.tipo === 'dlg') { const q = el('p', 'linea'); q.append(el('b', null, b.quien + ':'), ' ' + b.txt); return q; }
     if (b.tipo === 'cue') return el('p', 'cue', b.txt);
     if (b.tipo === 'fin') return el('div', 'fin', b.txt);
     return el('p', null, b.txt);
@@ -307,12 +306,12 @@ html.bv .board { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   function pintarHistoria() {
     const gEl = $('guion');
     gEl.textContent = '';
-    if (!historia) { gEl.append(el('p', 'vacio', 'Cuando lleguen los aportes, toca «Armar la historia» y aquí aparecen los microcuentos, uno por uno.')); return; }
+    if (!historia) { gEl.append(el('p', 'vacio', 'Cuando lleguen los aportes, toca «Armar la historia» y aquí aparecen las microescenas, una por una.')); return; }
     for (const b of historia) {
       if (b.tipo === 'h') gEl.append(el('h3', null, b.txt));
       else if (b.tipo === 'autores') gEl.append(el('p', 'autores', b.txt));
       else if (b.tipo === 'esc') gEl.append(el('div', 'esc', b.txt));
-      else if (b.tipo === 'mt') gEl.append(el('div', 'mt', b.txt));
+      else if (b.tipo === 'mt' || b.tipo === 'acot' || b.tipo === 'dlg') gEl.append(bloque(b));
       else if (b.tipo === 'cue') gEl.append(el('p', 'cue', b.txt));
       else if (b.tipo === 'fin') gEl.append(el('div', 'fin', b.txt));
       else gEl.append(el('p', null, b.txt));
@@ -334,9 +333,9 @@ html.bv .board { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   $('otra').onclick = () => hacer(true);
   $('copiar').onclick = async () => {
     if (!historia) { $('msg').textContent = 'Primero arma la historia.'; return; }
-    const txt = historia.map(b => (b.tipo === 'esc' || b.tipo === 'mt') ? '\n' + b.txt.toUpperCase() : b.txt).join('\n');
+    const txt = historia.map(b => (b.tipo === 'esc' || b.tipo === 'mt') ? '\n' + b.txt.toUpperCase() : b.tipo === 'dlg' ? b.quien + ': ' + b.txt : b.tipo === 'acot' ? '(' + b.txt + ')' : b.txt).join('\n');
     try { await navigator.clipboard.writeText(txt); Sfx.play('tic'); $('msg').textContent = 'Texto copiado.'; }
-    catch (_) { $('msg').textContent = 'No se pudo copiar: selecciona los microcuentos y cópialos a mano.'; }
+    catch (_) { $('msg').textContent = 'No se pudo copiar: selecciona las microescenas y cópialas a mano.'; }
   };
 
   $('manual').addEventListener('submit', async e => {
